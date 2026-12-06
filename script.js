@@ -41,90 +41,106 @@ document.querySelectorAll("[data-dialog]").forEach((button) => {
 const reel = document.querySelector(".reel");
 const track = reel && reel.querySelector(".reel-track");
 if (reel && track) {
-  [...track.children].forEach((card) => {
-    const copy = card.cloneNode(true);
-    copy.setAttribute("aria-hidden", "true");
-    track.appendChild(copy);
-  });
+  const set = document.createElement("div");
+  set.className = "reel-set";
+  while (track.firstChild) set.appendChild(track.firstChild);
+  const copy = set.cloneNode(true);
+  copy.setAttribute("aria-hidden", "true");
+  track.append(set, copy);
 
-  const speed = 26;
-  let pausedUntil = 0;
+  const duration = 70000;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const loopWidth = () => set.getBoundingClientRect().width;
+  const currentOffset = () => {
+    const value = getComputedStyle(track).transform;
+    if (!value || value === "none") return 0;
+    return -new DOMMatrix(value).m41;
+  };
+  const playFrom = (pixels) => {
+    const width = loopWidth();
+    const progress = width > 1 ? ((pixels % width) + width) % width : 0;
+    const delay = width > 1 ? -(progress / width) * (duration / 1000) : 0;
+    track.style.animation = "none";
+    track.style.transform = "";
+    void track.offsetWidth;
+    track.style.animation = `reel ${duration}ms linear ${delay}s infinite`;
+  };
+
+  let offset = 0;
   let last = performance.now();
-  let drag = null;
+  let pointer = null;
+  let dragging = false;
   let blockClick = false;
 
-  const marker = track.children[track.children.length / 2];
-  const loopWidth = () => marker.offsetLeft;
-  const wrap = () => {
+  const paint = () => {
     const width = loopWidth();
-    if (width <= 0) return;
-    if (reel.scrollLeft >= width) reel.scrollLeft -= width;
-    else if (reel.scrollLeft < 0) reel.scrollLeft += width;
+    if (width > 1) offset = ((offset % width) + width) % width;
+    track.style.animation = "none";
+    track.style.transform = `translate3d(${-offset}px, 0, 0)`;
   };
 
-  const frame = (now) => {
+  const tick = (now) => {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    if (!drag && now >= pausedUntil) {
-      reel.scrollLeft += speed * dt;
-      wrap();
-    }
-    requestAnimationFrame(frame);
+    if (!dragging) offset += 26 * dt;
+    paint();
+    requestAnimationFrame(tick);
   };
-  requestAnimationFrame(frame);
+
+  if (reduce) requestAnimationFrame(tick);
+  else playFrom(0);
+
+  const resume = () => {
+    dragging = false;
+    reel.classList.remove("is-dragging");
+    if (reduce) return;
+    playFrom(offset);
+  };
 
   reel.addEventListener("pointerdown", (event) => {
-    if (event.pointerType === "touch" || event.button !== 0) return;
-    drag = { x: event.clientX, left: reel.scrollLeft };
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    offset = currentOffset();
+    pointer = { id: event.pointerId, x: event.clientX, y: event.clientY, offset, axis: "" };
     blockClick = false;
-    reel.classList.add("is-dragging");
-    reel.setPointerCapture(event.pointerId);
   });
 
   reel.addEventListener("pointermove", (event) => {
-    if (!drag) return;
-    const dx = event.clientX - drag.x;
+    if (!pointer || event.pointerId !== pointer.id) return;
+    const dx = event.clientX - pointer.x;
+    const dy = event.clientY - pointer.y;
+    if (!pointer.axis) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      if (Math.abs(dy) > Math.abs(dx)) {
+        pointer = null;
+        return;
+      }
+      pointer.axis = "x";
+      dragging = true;
+      reel.classList.add("is-dragging");
+      try { reel.setPointerCapture(event.pointerId); } catch (error) { /* pointer already gone */ }
+    }
     if (Math.abs(dx) > 4) blockClick = true;
-    reel.scrollLeft = drag.left - dx;
-    wrap();
+    offset = pointer.offset - dx;
+    paint();
   });
 
-  const endDrag = () => {
-    if (!drag) return;
-    drag = null;
-    reel.classList.remove("is-dragging");
-    pausedUntil = performance.now() + 1400;
+  const endDrag = (event) => {
+    if (!pointer || event.pointerId !== pointer.id) return;
+    pointer = null;
+    if (!dragging) return;
+    resume();
   };
-  reel.addEventListener("pointerup", endDrag);
-  reel.addEventListener("pointercancel", endDrag);
-  reel.addEventListener("click", (event) => {
-    if (!blockClick) return;
-    event.preventDefault();
-    blockClick = false;
-  }, true);
+  window.addEventListener("pointerup", endDrag);
+  window.addEventListener("pointercancel", endDrag);
 
   reel.addEventListener("wheel", (event) => {
-    event.preventDefault();
     const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
-    reel.scrollLeft += delta;
-    wrap();
-    pausedUntil = performance.now() + 1400;
-  }, { passive: false });
-
-  reel.addEventListener("touchstart", () => {
-    pausedUntil = Number.POSITIVE_INFINITY;
-  }, { passive: true });
-  reel.addEventListener("touchend", () => {
-    pausedUntil = performance.now() + 1400;
-  }, { passive: true });
-
-  reel.addEventListener("keydown", (event) => {
-    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+    if (!delta) return;
     event.preventDefault();
-    reel.scrollLeft += event.key === "ArrowRight" ? 220 : -220;
-    wrap();
-    pausedUntil = performance.now() + 1400;
-  });
+    offset = currentOffset() + delta;
+    paint();
+    if (!reduce) playFrom(offset);
+  }, { passive: false });
 }
 
 const posts = document.getElementById("posts");
