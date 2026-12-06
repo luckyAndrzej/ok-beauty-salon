@@ -404,10 +404,6 @@ p { margin: 0; }
 .reel.is-dragging { cursor: grabbing; user-select: none; }
 .reel-track { display: flex; width: max-content; }
 .reel-set { display: flex; gap: 1.4rem; padding-right: 1.4rem; }
-@keyframes reel {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-50%, 0, 0); }
-}
 .quote-card { width: min(22rem, 78vw); flex: none; border-top: 1px solid var(--gold); padding: 1.1rem 0.4rem 0.2rem 0; }
 .quote-card p { font-family: var(--serif); font-size: 1.45rem; line-height: 1.25; }
 .quote-card footer { margin-top: 0.85rem; color: var(--gold); letter-spacing: 0.12em; text-transform: uppercase; font-size: 0.72rem; }

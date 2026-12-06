@@ -48,60 +48,41 @@ if (reel && track) {
   copy.setAttribute("aria-hidden", "true");
   track.append(set, copy);
 
-  const duration = 70000;
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const loopWidth = () => set.getBoundingClientRect().width;
-  const currentOffset = () => {
-    const value = getComputedStyle(track).transform;
-    if (!value || value === "none") return 0;
-    return -new DOMMatrix(value).m41;
-  };
-  const playFrom = (pixels) => {
-    const width = loopWidth();
-    const progress = width > 1 ? ((pixels % width) + width) % width : 0;
-    const delay = width > 1 ? -(progress / width) * (duration / 1000) : 0;
-    track.style.animation = "none";
-    track.style.transform = "";
-    void track.offsetWidth;
-    track.style.animation = `reel ${duration}ms linear ${delay}s infinite`;
-  };
-
   let offset = 0;
   let last = performance.now();
+  let lastFrame = 0;
   let pointer = null;
   let dragging = false;
-  let blockClick = false;
 
   const paint = () => {
     const width = loopWidth();
     if (width > 1) offset = ((offset % width) + width) % width;
-    track.style.animation = "none";
     track.style.transform = `translate3d(${-offset}px, 0, 0)`;
   };
 
-  const tick = (now) => {
+  const step = (now) => {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    if (!dragging) offset += 26 * dt;
+    if (!dragging) offset += 28 * dt;
     paint();
-    requestAnimationFrame(tick);
   };
 
-  if (reduce) requestAnimationFrame(tick);
-  else playFrom(0);
-
-  const resume = () => {
-    dragging = false;
-    reel.classList.remove("is-dragging");
-    if (reduce) return;
-    playFrom(offset);
+  const frame = (now) => {
+    lastFrame = now;
+    step(now);
+    requestAnimationFrame(frame);
   };
+  requestAnimationFrame(frame);
+  setInterval(() => {
+    const now = performance.now();
+    if (now - lastFrame < 250) return;
+    step(now);
+  }, 40);
 
   reel.addEventListener("pointerdown", (event) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
-    offset = currentOffset();
     pointer = { id: event.pointerId, x: event.clientX, y: event.clientY, offset, axis: "" };
-    blockClick = false;
   });
 
   reel.addEventListener("pointermove", (event) => {
@@ -119,7 +100,6 @@ if (reel && track) {
       reel.classList.add("is-dragging");
       try { reel.setPointerCapture(event.pointerId); } catch (error) { /* pointer already gone */ }
     }
-    if (Math.abs(dx) > 4) blockClick = true;
     offset = pointer.offset - dx;
     paint();
   });
@@ -127,8 +107,9 @@ if (reel && track) {
   const endDrag = (event) => {
     if (!pointer || event.pointerId !== pointer.id) return;
     pointer = null;
-    if (!dragging) return;
-    resume();
+    dragging = false;
+    reel.classList.remove("is-dragging");
+    last = performance.now();
   };
   window.addEventListener("pointerup", endDrag);
   window.addEventListener("pointercancel", endDrag);
@@ -137,9 +118,9 @@ if (reel && track) {
     const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
     if (!delta) return;
     event.preventDefault();
-    offset = currentOffset() + delta;
+    offset += delta;
     paint();
-    if (!reduce) playFrom(offset);
+    last = performance.now();
   }, { passive: false });
 }
 
