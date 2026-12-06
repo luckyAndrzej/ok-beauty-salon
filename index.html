@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=10" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
 </head>
 <body>
@@ -51,13 +51,13 @@
       <div class="about-grid">
         <figure class="portrait">
           <img src="assets/olga.jpg" alt="Olga Kruk w gabinecie OK Beauty salon" />
+          <figcaption class="statement">Nie zmieniam rysów. Porządkuję napięcie, światło i spokój skóry.</figcaption>
         </figure>
         <div>
           <p class="eyebrow">Gabinet</p>
           <h2>Kim jestem.</h2>
-          <p class="muted">Prowadzę kameralny gabinet przy ul. Jagiellońskiej 8. Od 8 lat pracuję sama. W środku jesteśmy tylko Ty i ja.</p>
-          <p class="muted">Najczęściej robię manualny masaż twarzy: Natural Face Lift, rytuał Face Lift-Up Therapy i masaż transbukalny. Po nich twarz wygląda na wypoczętą, a owal jest wyraźniejszy. Nie zmieniam Twojej twarzy, tylko pomagam jej lepiej wyglądać.</p>
-          <p class="muted">Masaż łączę z pielęgnacją i kwasami, w tym z moją Eksfoliacją DUO. Przed zabiegiem mówię, co robię i czego się spodziewać. Robię też manicure, który przy pielęgnacji trzyma się do miesiąca, pedicure i brwi. Narzędzia sterylizuję po każdej wizycie. W gabinecie kupisz voucher na dowolny zabieg.</p>
+          <p class="muted">Prowadzę OK Beauty salon przy ul. Jagiellońskiej 8. Pracuję sama od ośmiu lat i przyjmuję jedną osobę na raz — możesz odpocząć i nikt Cię nie pospiesza.</p>
+          <p class="muted">Moja specjalność to manualny masaż twarzy: naturalny lifting bez igieł. Do tego pielęgnacja, peelingi, manicure, pedicure i brwi. Narzędzia sterylizuję po każdej wizycie.</p>
         </div>
       </div>
     </section>
@@ -221,24 +221,21 @@
     <section class="section" id="aktualnosci">
       <p class="eyebrow">Instagram</p>
       <h2>Ostatnio w gabinecie.</h2>
-      <div class="posts">
+      <div class="posts" id="posts" data-sheet="">
         <figure>
           <a href="https://www.instagram.com/ok.beautysalon/p/Dgj-Uw2RuM1/" target="_blank" rel="noopener">
-            <img src="assets/post-1.jpg" alt="Złota pielęgnacja twarzy, wpis z 5 grudnia 2026" />
+            <img src="assets/post-1.jpg" alt="Złota pielęgnacja twarzy" />
           </a>
-          <figcaption>5 grudnia 2026</figcaption>
         </figure>
         <figure>
           <a href="https://www.instagram.com/ok.beautysalon/p/DgX_WqIi2wg/" target="_blank" rel="noopener">
-            <img src="assets/post-2.jpg" alt="Zabieg na twarz, wpis z 30 listopada 2026" />
+            <img src="assets/post-2.jpg" alt="Zabieg na twarz" />
           </a>
-          <figcaption>30 listopada 2026</figcaption>
         </figure>
         <figure>
           <a href="https://www.instagram.com/ok.beautysalon/p/DgSBrzbjPgu/" target="_blank" rel="noopener">
-            <img src="assets/post-3.jpg" alt="Pielęgnacja skórek po manicure, wpis z 28 listopada 2026" />
+            <img src="assets/post-3.jpg" alt="Pielęgnacja skórek po manicure" />
           </a>
-          <figcaption>28 listopada 2026</figcaption>
         </figure>
       </div>
     </section>
@@ -246,16 +243,12 @@
     <section class="section reviews" id="opinie">
       <p class="eyebrow">Opinie · 5.0</p>
       <h2>Co piszą po wizycie.</h2>
-      <div class="reel">
+      <div class="reel" tabindex="0" aria-label="Opinie, można przesuwać">
         <div class="reel-track">
           <blockquote class="quote-card"><p>Kosmetyczka z krainy magii. Perfekcyjne dbanie o higienę od wejścia do wyjścia. Od kilku lat jestem wierna Oldze.</p><footer>Jolanta · pedicure</footer></blockquote>
           <blockquote class="quote-card"><p>Brwi są po prostu idealne. Precyzja i wyczucie estetyki.</p><footer>Monika · geometria brwi</footer></blockquote>
           <blockquote class="quote-card"><p>Manicure klasyczny wykonany perfekcyjnie. Dodatkowo skorzystałam z zabiegu IBX.</p><footer>Anna · manicure</footer></blockquote>
           <blockquote class="quote-card"><p>Serdecznie polecam.</p><footer>Katarzyna · manicure hybrydowy</footer></blockquote>
-          <blockquote class="quote-card" aria-hidden="true"><p>Kosmetyczka z krainy magii. Perfekcyjne dbanie o higienę od wejścia do wyjścia. Od kilku lat jestem wierna Oldze.</p><footer>Jolanta · pedicure</footer></blockquote>
-          <blockquote class="quote-card" aria-hidden="true"><p>Brwi są po prostu idealne. Precyzja i wyczucie estetyki.</p><footer>Monika · geometria brwi</footer></blockquote>
-          <blockquote class="quote-card" aria-hidden="true"><p>Manicure klasyczny wykonany perfekcyjnie. Dodatkowo skorzystałam z zabiegu IBX.</p><footer>Anna · manicure</footer></blockquote>
-          <blockquote class="quote-card" aria-hidden="true"><p>Serdecznie polecam.</p><footer>Katarzyna · manicure hybrydowy</footer></blockquote>
         </div>
       </div>
     </section>
@@ -316,6 +309,6 @@
     <p><a href="https://www.facebook.com/257514030782191" target="_blank" rel="noopener">Facebook</a> · <a href="polityka.html">Polityka prywatności</a></p>
     <p>© <span id="year"></span></p>
   </footer>
-  <script src="script.js"></script>
+  <script src="script.js?v=10"></script>
 </body>
 </html>
