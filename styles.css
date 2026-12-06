@@ -181,13 +181,15 @@ p { margin: 0; }
   align-items: start;
 }
 .statement {
+  margin: 1.8rem 0 0;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--line);
   font-family: var(--serif);
   font-style: italic;
-  font-size: clamp(1.45rem, 2vw, 1.85rem);
-  line-height: 1.2;
+  font-size: clamp(1.55rem, 2.2vw, 2rem);
+  line-height: 1.25;
   color: var(--ivory);
 }
-.portrait .statement { display: block; margin-top: 1.15rem; }
 .principles { list-style: none; margin: 2rem 0 0; padding: 0; }
 .principles li {
   display: grid;
