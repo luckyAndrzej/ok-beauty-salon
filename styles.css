@@ -89,13 +89,6 @@ p { margin: 0; }
   font-size: 0.72rem;
 }
 
-.banner {
-  background: #0c4222;
-  display: flex;
-  justify-content: center;
-  padding: 1.6rem 6vw 0.4rem;
-}
-.banner img { width: min(280px, 62vw); height: auto; }
 .hero {
   display: block;
   padding: 4.2rem 6vw 0;
@@ -382,7 +375,7 @@ p { margin: 0; }
 }
 
 @media (max-width: 640px) {
-  .facts { grid-template-columns: 1fr 1fr; }
+  .facts { grid-template-columns: 1fr; }
   .facts li,
   .facts li + li {
     display: flex;
